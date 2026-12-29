@@ -1,0 +1,29 @@
+<section class="page-stack">
+  <div class="page-heading"><div><p class="eyebrow">PERFORMANCE &amp; INSIGHTS</p><h1>Performance scorecard</h1><p class="page-subtitle">Track net profit after estimated brokerage and charges across every plan.</p></div>
+    <select class="period-select" aria-label="Performance period"><option>Last 30 days</option><option>Last 90 days</option><option>This year</option></select>
+  </div>
+  <div class="score-metrics">
+    <article class="card score-metric"><span>Net profit</span><strong class="positive">+₹18,450</strong><small>After estimated charges</small></article>
+    <article class="card score-metric"><span>Win rate</span><strong>58.4%</strong><small>Across 102 completed trades</small></article>
+    <article class="card score-metric"><span>Max temporary dip</span><strong class="negative">-4.6%</strong><small>Within your 8% plan limit</small></article>
+    <article class="card score-metric"><span>Estimated charges</span><strong>₹1,120</strong><small>Brokerage &amp; statutory fees</small></article>
+  </div>
+  <section class="card chart-card">
+    <div class="card-heading"><div><h2>Cumulative profit curve</h2><p>Net profit over the last 30 days</p></div><span class="badge badge-positive">STEADY GROWTH</span></div>
+    <div class="chart-area" role="img" aria-label="Cumulative profit trend rises to 18,450 rupees during the last 30 days">
+      <div class="chart-y-labels"><span>₹20k</span><span>₹15k</span><span>₹10k</span><span>₹5k</span><span>₹0</span></div>
+      <svg viewBox="0 0 700 220" preserveAspectRatio="none" aria-hidden="true">
+        <defs><linearGradient id="profitFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#5b5ce2" stop-opacity=".18"/><stop offset="1" stop-color="#5b5ce2" stop-opacity="0"/></linearGradient></defs>
+        <path class="chart-fill" d="M0 202 L80 176 L155 184 L245 130 L330 145 L420 93 L510 72 L605 42 L700 18 L700 220 L0 220 Z"/>
+        <path class="chart-line" d="M0 202 L80 176 L155 184 L245 130 L330 145 L420 93 L510 72 L605 42 L700 18"/>
+        <circle cx="700" cy="18" r="5" class="chart-point"/>
+      </svg>
+      <div class="chart-x-labels"><span>Day 1</span><span>Day 5</span><span>Day 10</span><span>Day 15</span><span>Day 20</span><span>Day 25</span><span>Day 30</span></div>
+    </div>
+  </section>
+  <section class="card breakdown-card"><div class="card-heading"><div><h2>Plan-by-plan breakdown</h2><p>Contribution from plans with completed trades</p></div></div>
+    <div class="breakdown-list">@for (plan of desk.plans(); track plan.id) { @if (plan.trades > 0) {
+      <div class="breakdown-row"><div><strong>{{ plan.name }}</strong><span>{{ plan.trades }} completed trades · Win rate {{ plan.winRate | number:'1.1-1' }}%</span></div><strong [class.positive]="plan.profit >= 0" [class.negative]="plan.profit < 0">{{ plan.profit >= 0 ? '+' : '-' }}₹{{ (plan.profit < 0 ? -plan.profit : plan.profit) | number }}</strong></div>
+    } }</div>
+  </section>
+</section>

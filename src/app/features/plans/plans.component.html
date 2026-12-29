@@ -1,0 +1,82 @@
+<section class="page-stack">
+  <div class="page-heading">
+    <div><p class="eyebrow">STRATEGY MANAGEMENT</p><h1>Trading plans</h1><p class="page-subtitle">Every plan starts in Practice Mode and must pass every safety rule before going live.</p></div>
+    <button class="button button-primary" (click)="createDialogOpen.set(true)"><span aria-hidden="true">＋</span> Create new plan</button>
+  </div>
+
+  <div class="filter-tabs" role="tablist" aria-label="Filter trading plans">
+    @for (filter of filters; track filter.value) {
+      <button role="tab" [attr.aria-selected]="activeFilter() === filter.value" [class.filter-tab-active]="activeFilter() === filter.value" (click)="activeFilter.set(filter.value)">{{ filter.label }}</button>
+    }
+  </div>
+
+  <section class="card data-card">
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Plan name</th><th>Stage</th><th>Active</th><th class="align-right">Trades</th><th class="align-right">Win rate</th><th class="align-right">Max dip</th><th class="align-right">Action</th></tr></thead>
+        <tbody>
+          @for (plan of visiblePlans(); track plan.id) {
+            <tr>
+              <td><strong>{{ plan.name }}</strong></td>
+              <td><span class="badge" [class.badge-positive]="plan.stage === 'LIVE'" [class.badge-warning]="plan.stage === 'READY'" [class.badge-indigo]="plan.stage === 'PRACTICE'" [class.badge-neutral]="plan.stage === 'DRAFT'">{{ plan.stage === 'READY' ? 'READY*' : plan.stage }}</span></td>
+              <td><button class="toggle" role="switch" [attr.aria-checked]="plan.active" [attr.aria-label]="'Toggle ' + plan.name" [class.toggle-on]="plan.active" [disabled]="desk.emergencyStop()" (click)="desk.togglePlan(plan.id)"><span></span></button></td>
+              <td class="align-right">{{ plan.trades }}</td>
+              <td class="align-right">{{ plan.trades ? (plan.winRate | number:'1.1-1') + '%' : '—' }}</td>
+              <td class="align-right">{{ plan.trades ? (plan.maxDip | number:'1.1-1') + '%' : '—' }}</td>
+              <td class="align-right">
+                @if (plan.stage === 'READY') { <button class="button button-positive button-small" (click)="openChecklist(plan)">Go live →</button> }
+                @else if (plan.stage === 'LIVE') { <button class="button button-secondary button-small" [disabled]="desk.emergencyStop()" (click)="desk.togglePlan(plan.id)">{{ plan.active ? 'Pause' : 'Resume' }}</button> }
+                @else { <button class="button button-secondary button-small" (click)="openChecklist(plan)">Checklist</button> }
+              </td>
+            </tr>
+          } @empty {
+            <tr><td class="empty-state" colspan="7">No plans in this stage yet.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="info-callout"><span class="callout-icon">i</span><p><strong>Practice before live.</strong> Plans qualify for real-money activation only after meeting all five performance and safety checks.</p></div>
+</section>
+
+@if (selectedPlan(); as plan) {
+  <div class="modal-backdrop" (click)="selectedPlan.set(null)">
+    <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="checklist-title" (click)="$event.stopPropagation()">
+      <div class="modal-heading"><div><h2 id="checklist-title">Go-live qualification checklist</h2><p>Plan: “{{ plan.name }}”</p></div><button class="icon-button" aria-label="Close" (click)="selectedPlan.set(null)">×</button></div>
+      <div class="modal-content">
+        <div class="mode-transition"><span>Current mode <strong>Practice</strong></span><span aria-hidden="true">→</span><span>Target <strong class="positive">Real money</strong></span></div>
+        @for (rule of plan.rules; track rule.label) {
+          <div class="rule-row"><div><strong>{{ rule.label }}</strong><span>{{ rule.detail }}</span></div><span class="badge" [class.badge-positive]="rule.status === 'PASS'" [class.badge-warning]="rule.status === 'PENDING'" [class.badge-danger]="rule.status === 'FAIL'">{{ rule.status }}</span></div>
+        }
+        @if (desk.emergencyStop()) {
+          <p class="inline-warning">Reset the emergency stop before activating any plan.</p>
+        } @else if (allRulesPass(plan)) {
+          <label class="check-row approval-check"><input type="checkbox" [checked]="approvalConfirmed()" (change)="approvalConfirmed.set($any($event.target).checked)" /><span>I understand this plan will use real money for future automatic trades.</span></label>
+        } @else {
+          <p class="inline-warning">This plan must pass all qualification rules before it can be activated live.</p>
+        }
+      </div>
+      <div class="modal-actions"><button class="button button-quiet" (click)="selectedPlan.set(null)">Keep in practice</button><button class="button button-positive" [disabled]="!canApprove()" (click)="approvePlan()">Approve &amp; activate live</button></div>
+    </section>
+  </div>
+}
+
+@if (createDialogOpen()) {
+  <div class="modal-backdrop" (click)="createDialogOpen.set(false)">
+    <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="create-plan-title" (click)="$event.stopPropagation()">
+      <div class="modal-heading"><div><h2 id="create-plan-title">Create new trading plan</h2><p>New plans automatically start in Practice Mode.</p></div><button class="icon-button" aria-label="Close" (click)="createDialogOpen.set(false)">×</button></div>
+      <form class="modal-content form-stack" (ngSubmit)="createPlan()">
+        <label>Plan name<input name="planName" required [(ngModel)]="newPlanName" placeholder="e.g., Afternoon breakout" /></label>
+        <label>Stocks to watch<input name="stocks" required [(ngModel)]="newPlanStocks" placeholder="e.g., RELIANCE, HDFCBANK, TCS" /></label>
+        <div class="form-grid">
+          <label>Profit target (%)<input type="number" name="target" value="2.5" step="0.1" /></label>
+          <label>Stop loss (%)<input type="number" name="stopLoss" value="1.0" step="0.1" /></label>
+          <label>Virtual budget (₹)<input type="number" name="budget" value="25000" /></label>
+          <label>Max open trades<input type="number" name="maxTrades" value="2" /></label>
+        </div>
+        <div class="modal-actions"><button type="button" class="button button-quiet" (click)="createDialogOpen.set(false)">Cancel</button><button type="submit" class="button button-primary">Save &amp; start practice</button></div>
+      </form>
+    </section>
+  </div>
+}

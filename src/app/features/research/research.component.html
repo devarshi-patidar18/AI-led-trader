@@ -1,0 +1,29 @@
+<section class="page-stack">
+  <div class="page-heading research-heading"><div><p class="eyebrow">MARKET INTELLIGENCE</p><h1>Research assistant</h1><p class="page-subtitle">Plain-language summaries of quarterly reports and market news.</p></div>
+    <span class="badge badge-warning advisory-label">ⓘ ADVISORY ONLY — Never triggers trades</span>
+  </div>
+  <section class="card research-search">
+    <form class="research-form" (ngSubmit)="analyze()">
+      <label class="visually-hidden" for="research-symbol">Search stock symbol</label><input id="research-symbol" name="symbol" [(ngModel)]="query" placeholder="Search stock symbol (e.g., WIPRO, INFY, TCS)" />
+      <button type="submit" class="button button-primary">Analyze stock</button>
+      <label class="button button-secondary upload-button">↑ Upload report (PDF)<input type="file" accept="application/pdf,.pdf" (change)="reportSelected($event)" /></label>
+    </form>
+    <div class="quick-select"><span>Quick select</span>@for (symbol of symbols; track symbol) {
+      <button [class.quick-selected]="selectedSymbol() === symbol" (click)="selectStock(symbol)">{{ symbol }}</button>
+    }</div>
+  </section>
+  <section class="card research-brief">
+    <div class="brief-heading"><div><p class="eyebrow">COMPANY BRIEFING</p><h2>{{ brief().name }}</h2><p class="muted text-small">Updated {{ brief().updated }} <span class="dot-separator">·</span> Confidence score <strong>{{ brief().confidence }}</strong></p></div>
+      <span class="outlook-badge" [class.outlook-neutral]="brief().outlook === 'NEUTRAL'">Outlook: {{ brief().outlook }}</span>
+    </div>
+    <div class="brief-content">
+      <div><h3>Plain-language brief summary</h3><p>{{ brief().summary }}</p></div>
+      <div class="brief-columns">
+        <div class="brief-list strength-list"><h3>Key strengths</h3><ul>@for (strength of brief().strengths; track strength) { <li><span>+</span>{{ strength }}</li> }</ul></div>
+        <div class="brief-list risk-list"><h3>Risks / red flags</h3><ul>@for (risk of brief().risks; track risk) { <li><span>−</span>{{ risk }}</li> }</ul></div>
+      </div>
+      <div class="approach-box"><h3>Suggested approach <span>(advisory only)</span></h3><p>{{ brief().approach }}</p></div>
+      <p class="disclaimer">Research summaries are informational only and are not financial advice. Always review source information before making investment decisions.</p>
+    </div>
+  </section>
+</section>

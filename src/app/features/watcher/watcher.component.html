@@ -1,0 +1,23 @@
+<section class="page-stack">
+  <div class="page-heading">
+    <div><p class="eyebrow">AUTOMATION CONTROL</p><h1>Auto-trigger watchlist</h1>
+      <p class="page-subtitle">{{ desk.watcherActive() && !desk.emergencyStop() ? 'Live monitoring 12 stocks across 5 active plans.' : 'Automatic triggers are currently paused.' }}</p>
+    </div>
+    <button class="button button-secondary" [disabled]="desk.emergencyStop()" (click)="desk.setWatcherActive(!desk.watcherActive())">
+      <i class="status-dot" [class.dot-paused]="!desk.watcherActive() || desk.emergencyStop()"></i>{{ desk.watcherActive() ? 'Pause all automatic triggers' : 'Resume automatic triggers' }}
+    </button>
+  </div>
+  @if (desk.emergencyStop()) { <div class="info-callout warning-callout"><span class="callout-icon">!</span><p>Emergency stop is active. Reset it from the top banner before resuming automatic triggers.</p></div> }
+  <section class="card data-card">
+    <div class="card-heading"><div><h2>Currently detected setups</h2><p>Conditions and actions detected by your active plans</p></div><span class="live-indicator"><i class="status-dot"></i> AUTO-REFRESH ON</span></div>
+    <div class="table-scroll">
+      <table><thead><tr><th>Time</th><th>Stock</th><th>Plan name</th><th>Status</th><th>Plain-language reason</th></tr></thead>
+        <tbody>@for (item of desk.triggers(); track item.time + item.stock) {
+          <tr><td class="muted">{{ item.time }}</td><td><strong>{{ item.stock }}</strong></td><td>{{ item.plan }}</td>
+            <td><span class="badge" [class.badge-positive]="item.status === 'TRIGGERED'" [class.badge-indigo]="item.status === 'WATCHING'" [class.badge-warning]="item.status === 'SKIPPED'">{{ item.status }}</span></td><td>{{ item.reason }}</td></tr>
+        }</tbody>
+      </table>
+    </div>
+  </section>
+  <div class="info-callout"><span class="callout-icon">i</span><p>Automatic triggers are opt-in. Pause them at any time; safety limits are checked before an order is sent.</p></div>
+</section>

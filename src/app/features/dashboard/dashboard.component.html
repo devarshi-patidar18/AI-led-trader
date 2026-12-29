@@ -1,0 +1,71 @@
+<section class="page-stack">
+  <div class="page-heading">
+    <div><p class="eyebrow">TUESDAY, 29 DECEMBER 2026 <span class="live-indicator"><i class="status-dot"></i> MARKET OPEN</span></p>
+      <h1>Dashboard overview</h1>
+      <p class="page-subtitle">A clear view of your real and practice trading activity.</p>
+    </div>
+    <button class="button button-secondary" (click)="navigate.emit('plans')">View trading plans <span aria-hidden="true">→</span></button>
+  </div>
+
+  <div class="metric-grid">
+    <article class="card metric-card">
+      <div class="metric-top"><span>Today's real P/L</span><span class="badge badge-positive">+1.2%</span></div>
+      <strong class="metric-value positive">+₹2,450</strong>
+      <div class="metric-foot"><span>Open positions <b>+₹110</b></span><span>Closed <b>+₹2,340</b></span></div>
+    </article>
+    <article class="card metric-card">
+      <div class="metric-top"><span>Practice P/L <span class="muted">(virtual)</span></span><span class="badge badge-indigo">SIMULATION</span></div>
+      <strong class="metric-value">+₹4,120</strong>
+      <div class="metric-foot"><span>Open positions <b>+₹150</b></span><span>Closed <b>+₹3,970</b></span></div>
+    </article>
+    <article class="card metric-card">
+      <div class="metric-top"><span>Daily loss limit used</span><span class="badge badge-neutral">22% used</span></div>
+      <div class="limit-value"><strong class="metric-value">₹1,100</strong><span class="muted">/ ₹5,000 limit</span></div>
+      <div class="progress-track"><span style="width: 22%"></span></div>
+      <p class="metric-note">New buys pause automatically if the limit is reached.</p>
+    </article>
+  </div>
+
+  <section class="card data-card">
+    <div class="card-heading">
+      <div><h2>Open positions</h2><p>Active trades monitored by your plans</p></div>
+      <div class="segmented-control" aria-label="Filter positions">
+        @for (filter of ['All', 'Real', 'Practice']; track filter) {
+          <button [class.segment-selected]="positionFilter() === filter" (click)="positionFilter.set($any(filter))">{{ filter }}</button>
+        }
+      </div>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Stock</th><th>Mode</th><th>Plan name</th><th class="align-right">Qty</th><th class="align-right">Entry price</th><th class="align-right">Current</th><th class="align-right">P/L</th></tr></thead>
+        <tbody>
+          @for (position of visiblePositions(); track position.stock) {
+            <tr>
+              <td><strong>{{ position.stock }}</strong></td>
+              <td><span class="badge" [class.badge-positive]="position.mode === 'Real'" [class.badge-indigo]="position.mode === 'Practice'">{{ position.mode }}</span></td>
+              <td>{{ position.plan }}</td><td class="align-right">{{ position.qty }}</td>
+              <td class="align-right">₹{{ position.entry | number:'1.2-2' }}</td>
+              <td class="align-right">₹{{ position.live | number:'1.2-2' }}</td>
+              <td class="align-right" [class.positive]="position.pnl >= 0" [class.negative]="position.pnl < 0"><strong>{{ money(position.pnl) }}</strong></td>
+            </tr>
+          } @empty {
+            <tr><td class="empty-state" colspan="7">No open positions match this filter.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="highlight-grid">
+    <article class="highlight-card highlight-positive">
+      <div class="highlight-icon">✓</div><div class="highlight-copy"><span class="eyebrow">READY FOR APPROVAL</span><h3>“Evening Pullback” passed all go-live rules</h3>
+      <p>32 practice trades · 56.2% win rate. Review the checklist before activating real money.</p></div>
+      <button class="button button-positive" (click)="navigate.emit('plans')">Review checklist</button>
+    </article>
+    <article class="highlight-card highlight-indigo">
+      <div class="highlight-icon">✧</div><div class="highlight-copy"><span class="eyebrow">RESEARCH HIGHLIGHT</span><h3>Quarterly briefing ready for WIPRO</h3>
+      <p>Cautiously positive outlook · 74% confidence. Advisory only — never places trades.</p></div>
+      <button class="button button-primary" (click)="navigate.emit('research')">Read briefing</button>
+    </article>
+  </div>
+</section>

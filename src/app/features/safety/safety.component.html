@@ -1,0 +1,21 @@
+<section class="page-stack">
+  <div class="page-heading"><div><p class="eyebrow">ACCOUNT PROTECTION</p><h1>Safety limits &amp; broker connection</h1><p class="page-subtitle">Manage your Groww account link and daily protection rules for real-money trading.</p></div></div>
+  <section class="card broker-card">
+    <div class="broker-icon">↔</div><div class="broker-info"><div class="broker-title"><h2>Groww account</h2><span class="badge badge-positive"><i class="status-dot"></i> CONNECTED</span></div><p>Available funds <strong>₹1,25,000.00</strong></p><small>{{ syncedAt }}</small></div>
+    <button class="button button-secondary" (click)="refreshConnection()">Refresh connection</button>
+  </section>
+  <section class="card safety-card">
+    <div class="card-heading"><div><h2>Global risk shield</h2><p>Applies to every active live plan before any order is placed.</p></div><span class="safety-icon">◇</span></div>
+    <form class="safety-form" (ngSubmit)="saveSettings()">
+      <div class="form-grid safety-numbers">
+        <label>Max daily loss allowed (₹)<input type="number" min="0" name="maxDailyLoss" [(ngModel)]="maxDailyLoss" /></label>
+        <label>Max investment per trade (₹)<input type="number" min="0" name="maxInvestment" [(ngModel)]="maxInvestment" /></label>
+        <label>Max total open trades<input type="number" min="1" name="maxOpenTrades" [(ngModel)]="maxOpenTrades" /></label>
+      </div>
+      <div class="setting-row"><div><strong>Block duplicate orders</strong><p>Prevents buying the same stock twice within seconds.</p></div><button type="button" class="toggle" role="switch" [attr.aria-checked]="blockDuplicateOrders" [class.toggle-on]="blockDuplicateOrders" (click)="blockDuplicateOrders = !blockDuplicateOrders"><span></span></button></div>
+      <div class="setting-row"><div><strong>Auto-pause after 3 loss trades</strong><p>Temporarily pauses a plan after three losing trades in a row.</p></div><button type="button" class="toggle" role="switch" [attr.aria-checked]="pauseAfterLosses" [class.toggle-on]="pauseAfterLosses" (click)="pauseAfterLosses = !pauseAfterLosses"><span></span></button></div>
+      <div class="safety-actions"><p>Settings are shown locally for this demo.</p><button type="submit" class="button button-primary">Save safety settings</button></div>
+    </form>
+  </section>
+  <div class="info-callout"><span class="callout-icon">!</span><p>Broker orders and safety settings are mock data in this version. Connect a secured backend before enabling real-money trading.</p></div>
+</section>

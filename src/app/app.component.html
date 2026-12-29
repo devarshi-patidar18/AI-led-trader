@@ -1,0 +1,93 @@
+@if (desk.emergencyStop()) {
+  <div class="emergency-banner">
+    <span><strong>EMERGENCY STOP ACTIVE</strong> — Trading plans are paused and new orders are blocked.</span>
+    <button class="button button-light button-small" (click)="desk.resetEmergencyStop()">Resume normal mode</button>
+  </div>
+}
+
+<header class="topbar">
+  <div class="brand-group">
+    <button class="icon-button menu-trigger" aria-label="Open navigation" (click)="toggleMobileNav()">☰</button>
+    <button class="brand" (click)="navigate('dashboard')" aria-label="TradeDesk home">
+      <span class="brand-mark">↗</span>
+      <span><strong>TradeDesk</strong><small>Smart trading desk</small></span>
+    </button>
+    <span class="market-pill"><i class="status-dot"></i> MARKET OPEN <span class="market-hours">· 09:15–15:30 IST</span></span>
+  </div>
+  <div class="topbar-actions">
+    <span class="mode-pill"><span>Mode</span><strong>Real &amp; Practice</strong></span>
+    <button class="button button-danger stop-button" (click)="emergencyConfirmationOpen.set(true)">
+      <span aria-hidden="true">⏻</span><span class="stop-label">Emergency stop</span><span class="stop-short">Stop</span>
+    </button>
+  </div>
+</header>
+
+<div class="app-layout">
+  @if (mobileNavOpen()) {
+    <button class="mobile-scrim" aria-label="Close navigation" (click)="mobileNavOpen.set(false)"></button>
+  }
+  <aside class="sidebar" [class.sidebar-open]="mobileNavOpen()">
+    <div class="nav-section">
+      <span class="nav-heading">Trading desk</span>
+      <button class="nav-item" [class.nav-active]="activeView() === 'dashboard'" (click)="navigate('dashboard')"><span class="nav-icon">▦</span>Dashboard</button>
+      <button class="nav-item" [class.nav-active]="activeView() === 'plans'" (click)="navigate('plans')"><span class="nav-icon">▤</span>Trading plans @if (desk.readyPlanCount() > 0) { <span class="nav-count">{{ desk.readyPlanCount() }}</span> }</button>
+      <button class="nav-item" [class.nav-active]="activeView() === 'watcher'" (click)="navigate('watcher')"><span class="nav-icon">◎</span>Auto-trigger watcher</button>
+      <button class="nav-item" [class.nav-active]="activeView() === 'orders'" (click)="navigate('orders')"><span class="nav-icon">≡</span>Orders &amp; history</button>
+      <span class="nav-heading nav-heading-spaced">Insights &amp; control</span>
+      <button class="nav-item" [class.nav-active]="activeView() === 'scorecard'" (click)="navigate('scorecard')"><span class="nav-icon">⌁</span>P/L scorecard</button>
+      <button class="nav-item" [class.nav-active]="activeView() === 'research'" (click)="navigate('research')"><span class="nav-icon">✧</span>Research assistant</button>
+      <button class="nav-item" [class.nav-active]="activeView() === 'safety'" (click)="navigate('safety')"><span class="nav-icon">◇</span>Safety &amp; broker</button>
+    </div>
+    <div class="broker-mini">
+      <div class="broker-mini-heading"><strong>Groww account</strong><span class="badge badge-positive"><i class="status-dot"></i> CONNECTED</span></div>
+      <span class="muted text-small">Available funds</span>
+      <strong class="fund-value">₹1,25,000.00</strong>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    @switch (activeView()) {
+      @case ('dashboard') { <app-dashboard (navigate)="navigate($event)" /> }
+      @case ('plans') { <app-plans /> }
+      @case ('watcher') { <app-watcher /> }
+      @case ('orders') { <app-orders /> }
+      @case ('scorecard') { <app-scorecard /> }
+      @case ('research') { <app-research /> }
+      @case ('safety') { <app-safety /> }
+    }
+  </main>
+</div>
+
+<nav class="mobile-nav" aria-label="Quick navigation">
+  <button [class.mobile-nav-active]="activeView() === 'dashboard'" (click)="navigate('dashboard')"><span>▦</span>Home</button>
+  <button [class.mobile-nav-active]="activeView() === 'plans'" (click)="navigate('plans')"><span>▤</span>Plans</button>
+  <button [class.mobile-nav-active]="activeView() === 'watcher'" (click)="navigate('watcher')"><span>◎</span>Watcher</button>
+  <button [class.mobile-nav-active]="activeView() === 'orders'" (click)="navigate('orders')"><span>≡</span>Orders</button>
+  <button [class.mobile-nav-active]="activeView() === 'research'" (click)="navigate('research')"><span>✧</span>Research</button>
+</nav>
+
+@if (desk.toast()) {
+  <div class="toast" [class.toast-danger]="desk.toast()?.type === 'danger'" role="status">{{ desk.toast()?.message }}</div>
+}
+
+@if (emergencyConfirmationOpen()) {
+  <div class="modal-backdrop" (click)="emergencyConfirmationOpen.set(false)">
+    <section class="modal-card compact-modal" role="dialog" aria-modal="true" aria-labelledby="stop-title" (click)="$event.stopPropagation()">
+      <div class="modal-heading danger-heading">
+        <span class="modal-icon">!</span>
+        <div><h2 id="stop-title">Confirm emergency stop</h2><p>Immediate account protection action</p></div>
+      </div>
+      <div class="modal-content">
+        <p>This will pause <strong>all active trading plans</strong> and block new orders.</p>
+        <label class="check-row">
+          <input type="checkbox" [checked]="closePositionsOnStop()" (change)="closePositionsOnStop.set($any($event.target).checked)" />
+          <span>Also close all currently open positions</span>
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button class="button button-quiet" (click)="emergencyConfirmationOpen.set(false)">Cancel</button>
+        <button class="button button-danger" (click)="confirmEmergencyStop()">Stop all trading now</button>
+      </div>
+    </section>
+  </div>
+}

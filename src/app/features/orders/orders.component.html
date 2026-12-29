@@ -1,0 +1,30 @@
+<section class="page-stack">
+  <div class="page-heading">
+    <div><p class="eyebrow">ACTIVITY LOG</p><h1>Orders &amp; trade history</h1><p class="page-subtitle">A complete log of buy and sell requests, including blocked safety checks.</p></div>
+    <button class="button button-secondary" (click)="exportOrders()"><span aria-hidden="true">↓</span> Export sheet</button>
+  </div>
+  <section class="card filter-panel">
+    <label>Time
+      <select [(ngModel)]="timeFilter"><option value="ALL">All time</option><option value="TODAY">Today</option></select>
+    </label>
+    <label>Mode
+      <select [(ngModel)]="modeFilter"><option value="ALL">All modes</option><option value="Real">Real money</option><option value="Practice">Practice</option></select>
+    </label>
+    <label>Status
+      <select [(ngModel)]="statusFilter"><option value="ALL">All statuses</option><option value="Completed">Completed</option><option value="Waiting">Waiting</option><option value="Blocked">Blocked</option></select>
+    </label>
+    <label>Search stock
+      <input type="search" [(ngModel)]="search" placeholder="e.g., WIPRO" />
+    </label>
+  </section>
+  <section class="card data-card">
+    <div class="table-scroll">
+      <table><thead><tr><th>Time</th><th>Stock</th><th>Side</th><th class="align-right">Qty</th><th class="align-right">Price</th><th>Mode</th><th>Status</th><th>Notes</th></tr></thead>
+        <tbody>@for (order of visibleOrders(); track order.time + order.stock) {
+          <tr><td class="muted">{{ order.time }}</td><td><strong>{{ order.stock }}</strong></td><td [class.positive]="order.side === 'BUY'" [class.negative]="order.side === 'SELL'"><strong>{{ order.side }}</strong></td><td class="align-right">{{ order.qty }}</td><td class="align-right">{{ order.price }}</td><td>{{ order.mode }}</td>
+            <td><span class="badge" [class.badge-positive]="order.status === 'Completed'" [class.badge-warning]="order.status === 'Waiting'" [class.badge-danger]="order.status === 'Blocked'">{{ order.status }}</span></td><td class="notes-cell">{{ order.notes }}</td></tr>
+        } @empty { <tr><td class="empty-state" colspan="8">No matching orders found.</td></tr> }</tbody>
+      </table>
+    </div>
+  </section>
+</section>
